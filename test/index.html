@@ -1,293 +1,442 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OBS 시그니처 메뉴판</title>
+
+<meta charset="utf-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>Pingman Signature</title>
 
 <style>
-* {
-  box-sizing: border-box;
+
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ height:100%;
+ overflow:hidden;
+ background:transparent
 }
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: transparent;
-  color: white;
-  font-family: Arial, "Malgun Gothic", sans-serif;
+body{
+ display:flex;
+ justify-content:center
 }
 
-body {
-  --accent: #f7d68b;
+main{
+ height:100%;
+ max-width:100%;
+ display:flex;
+ flex-direction:column
 }
 
-main {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+header{
+ text-align:center;
+ flex-shrink:0
 }
 
-header, footer {
-  text-align: center;
-  background: linear-gradient(
-    90deg, transparent, #17121de8, transparent
-  );
-  padding: 18px 8px;
-  color: var(--accent);
+header small{
+ display:block;
+ line-height:1.1;
+ letter-spacing:.5px
 }
 
-header small {
-  letter-spacing: 3px;
+h1{
+ margin:0;
+ line-height:1.05;
+ font-weight:900
 }
 
-h1 {
-  margin: 10px 0;
-  font-size: 32px;
-  text-shadow: 0 0 12px var(--accent);
+#window{
+ flex:1;
+ min-height:0;
+ overflow:hidden;
+ mask-image:linear-gradient(
+ transparent,
+ black 2%,
+ black 98%,
+ transparent
+ )
 }
 
-header::after {
-  content: "";
-  display: block;
-  height: 1px;
-  background: linear-gradient(
-    90deg, transparent, var(--accent), transparent
-  );
+#track{
+ will-change:transform
 }
 
-footer {
-  font-size: 12px;
-  letter-spacing: 2px;
+.cycle{
+ display:flow-root
 }
 
-.viewport {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    transparent, black 5%, black 95%, transparent
-  );
+.category{
+ text-align:center;
+ font-weight:900;
+ line-height:1.15;
+ overflow-wrap:anywhere
 }
 
-#track {
-  will-change: transform;
+.row{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:2px 6px
 }
 
-.item {
-  height: 145px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 16px;
-  background: linear-gradient(
-    90deg, #17121dcc, #17121d55, transparent
-  );
-  border-bottom: 1px solid #ffffff22;
+.media{
+ flex-shrink:0;
+ display:grid;
+ place-items:center
 }
 
-.media {
-  width: 120px;
-  height: 120px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  font-size: 64px;
-  filter: drop-shadow(0 0 7px var(--accent));
+.media img,.media video{
+ width:100%;
+ height:100%;
+ object-fit:contain
 }
 
-.media img, .media video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.info{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ flex:1
 }
 
-.num {
-  font-size: 38px;
-  font-weight: 900;
-  color: var(--accent);
-  text-shadow: 0 0 10px #ffffff55, 0 2px 4px black;
+.name{
+ font-weight:700;
+ line-height:1.05;
+ overflow-wrap:anywhere;
+ min-width:0
 }
 
-.label {
-  font-size: 20px;
-  font-weight: bold;
-  text-shadow: 0 2px 4px black;
-  overflow-wrap: anywhere;
+.num{
+ font-weight:900;
+ line-height:1;
+ white-space:nowrap;
+ flex-shrink:0
 }
 
-.info {
-  min-width: 0;
+@keyframes roll{
+ to{
+ transform:translateY(var(--distance))
+ }
 }
 
-@keyframes roll {
-  to {
-    transform: translateY(var(--distance));
-  }
-}
 </style>
 </head>
 
 <body>
 
-<main>
-  <header>
-    <small>★ SPECIAL SIGNATURE ★</small>
-    <h1 id="title"></h1>
-  </header>
+<main id="panel">
 
-  <div class="viewport" id="viewport">
-    <div id="track"></div>
-  </div>
+<header id="header">
+<small id="credit"></small>
+<h1 id="title"></h1>
+</header>
 
-  <footer>THANK YOU FOR YOUR SUPPORT</footer>
+<div id="window">
+<div id="track"></div>
+</div>
+
 </main>
 
 <script>
 
-// =================================
-// 메뉴판 설정 - 이 부분만 수정하면 됩니다.
-// =================================
+const c={"theme":"pink","name":"BJ 곽두철","credit":"by pingman","width":210,"speed":50,"bg":"glass","radius":16,"layout":"nameFirst","mediaLayout":"row","family":"Arial Rounded MT Bold, Malgun Gothic, sans-serif","font":20,"nameFont":14,"imageSize":32,"gap":5,"rowGap":1,"imageGap":5,"headerGap":1,"headerPadding":4,"creditFont":10,"titleFont":20,"categoryFont":12,"categoryGap":5,"categoryPadding":5,"categoryStyle":"pill","numColor":"#fff1f7","nameColor":"#fff1f7","titleColor":"#fff1f7","creditColor":"#ffffff","categoryColor":"#000000","categoryBg":"#ffffff","numGlow":7,"nameGlow":0,"titleGlow":8,"categoryGlow":0,"groups":[{"name":"곽두철미션","items":[{"name":"팬가입","number":"10","emoji":"💗","file":""},{"name":"고민상담","number":"30","emoji":"💗","file":""},{"name":"연장룰렛","number":"55","emoji":"⏩","file":""},{"name":"단축룰렛","number":"66","emoji":"⏮️","file":""},{"name":"쌈배","number":"119","emoji":"🚬","file":""},{"name":"금연","number":"120","emoji":"🚭","file":""},{"name":"연장","number":"555","emoji":"⏩","file":""},{"name":"단축","number":"666","emoji":"⏪","file":""},{"name":"요리방송시작","number":"2000","emoji":"👨‍🍳","file":""},{"name":"술방","number":"2827","emoji":"🍻","file":""},{"name":"밥먹어","number":"1414","emoji":"🍚","file":""},{"name":"식데","number":"5000/10000","emoji":"🍽️","file":""},{"name":"방종권","number":"12486","emoji":"👋","file":""}]}]};
 
-const config = {
-  name: "BJ 곽두철",
-  speed: 45,
-  theme: "gold",
+const $=id=>document.getElementById(id);
 
-  items: [
-    {number:100, name:"장미꽃", file:"", emoji:"🌹"},
-    {number:222, name:"사랑해", file:"", emoji:"💖"},
-    {number:333, name:"토끼 시그", file:"", emoji:"🐰"},
-    {number:777, name:"럭키 세븐", file:"", emoji:"👑"},
-    {number:1000, name:"다이아몬드", file:"", emoji:"💎"},
-    {number:1225, name:"메리 크리스마스", file:"", emoji:"🎄"},
-    {number:2000, name:"VIP 시그니처", file:"", emoji:"🏆"}
-  ]
-};
+const px=n=>n+'px';
 
-// =================================
-// 자동 롤업 기능 - 수정할 필요 없습니다.
-// =================================
+const glow=(n,col)=>
+'0 0 '+n+'px '+col;
 
-const q = new URLSearchParams(location.search);
+const set=(el,styles)=>
+Object.assign(el.style,styles);
 
-const colors = {
-  gold: "#f7d68b",
-  pink: "#ffa9d8",
-  blue: "#9bdeff",
-  purple: "#c9a6ff"
-};
+document.body.style.fontFamily=c.family;
 
-const speed = Math.max(
-  5, Math.min(300, Number(q.get("speed") || config.speed) || 45)
-);
+$('panel').style.width=px(c.width);
 
-document.body.style.setProperty(
-  "--accent",
-  colors[q.get("theme") || config.theme] || colors.gold
-);
+$('credit').textContent=c.credit;
+$('title').textContent=c.name;
 
-document.getElementById("title").textContent =
-  q.get("name") || config.name;
+set($('header'),{
+ padding:px(c.headerPadding)+' 4px'
+});
 
-const track = document.getElementById("track");
-const viewport = document.getElementById("viewport");
+set($('credit'),{
+ fontSize:px(c.creditFont),
+ color:c.creditColor,
+ marginBottom:px(c.headerGap)
+});
 
-function row(item) {
-  const r = document.createElement("div");
-  r.className = "item";
+set($('title'),{
+ fontSize:px(c.titleFont),
+ color:c.titleColor,
+ textShadow:glow(c.titleGlow,c.titleColor)
+});
 
-  const m = document.createElement("div");
-  m.className = "media";
+function node(tag,cls,text){
 
-  if (item.file) {
-    const video = /\.webm(?:\?.*)?$/i.test(item.file);
-    const el = document.createElement(video ? "video" : "img");
+ const e=document.createElement(tag);
 
-    if (video) {
-      el.muted = true;
-      el.defaultMuted = true;
-      el.autoplay = true;
-      el.loop = true;
-      el.playsInline = true;
-    } else {
-      el.alt = item.name;
-    }
+ e.className=cls;
 
-    el.addEventListener("error", () => {
-      m.textContent = item.emoji || "★";
-    });
+ if(text!==undefined){
+ e.textContent=text;
+ }
 
-    el.src = item.file;
-    m.append(el);
-  } else {
-    m.textContent = item.emoji || "★";
-  }
+ return e;
 
-  const info = document.createElement("div");
-  info.className = "info";
-
-  const n = document.createElement("div");
-  n.className = "num";
-  n.textContent = item.number;
-
-  const l = document.createElement("div");
-  l.className = "label";
-  l.textContent = item.name;
-
-  info.append(n, l);
-  r.append(m, info);
-
-  return r;
 }
 
-function build() {
-  track.style.animation = "none";
-  track.replaceChildren();
+function row(it){
 
-  if (!config.items.length) return;
+ const r=node('div','row');
 
-  const repeats = Math.max(
-    1,
-    Math.ceil(
-      viewport.clientHeight / (145 * config.items.length)
-    )
-  );
+ set(r,{
 
-  const group = document.createElement("div");
+ background:c.bg==='glass'
+ ?'rgba(255,255,255,.08)'
+ :'transparent',
 
-  for (let i = 0; i < repeats; i++) {
-    config.items.forEach(item => group.append(row(item)));
-  }
+ borderRadius:px(c.radius),
 
-  track.append(group);
+ margin:px(c.rowGap)+' 4px',
 
-  const distance = group.offsetHeight;
-  const second = document.createElement("div");
+ gap:px(c.imageGap),
 
-  for (let i = 0; i < repeats; i++) {
-    config.items.forEach(item => second.append(row(item)));
-  }
+ flexDirection:c.mediaLayout
 
-  track.append(second);
+ });
 
-  track.style.setProperty("--distance", `-${distance}px`);
+ const m=node('div','media');
 
-  void track.offsetHeight;
+ set(m,{
 
-  track.style.animation =
-    `roll ${distance / speed}s linear infinite`;
+ width:px(c.imageSize),
+ height:px(c.imageSize),
+ fontSize:px(c.imageSize*.68)
 
-  if (q.get("pause") === "1") {
-    track.style.animationPlayState = "paused";
-  }
+ });
+
+ if(it.file){
+
+ const video=/\.webm(?:[?#]|$)/i.test(it.file);
+
+ const e=document.createElement(
+ video?'video':'img'
+ );
+
+ if(video){
+
+ e.autoplay=true;
+ e.muted=true;
+ e.defaultMuted=true;
+ e.loop=true;
+ e.playsInline=true;
+
+ }
+
+ e.onerror=()=>{
+
+ m.textContent=it.emoji||'♡';
+
+ };
+
+ e.src=it.file;
+
+ m.append(e);
+
+ }else{
+
+ m.textContent=it.emoji||'♡';
+
+ }
+
+ const info=node('div','info');
+
+ const n=node('div','name',it.name);
+
+ const v=node('div','num',it.number);
+
+ set(n,{
+
+ fontSize:px(c.nameFont),
+ color:c.nameColor,
+ textShadow:glow(c.nameGlow,c.nameColor)
+
+ });
+
+ set(v,{
+
+ fontSize:px(c.font),
+ color:c.numColor,
+ textShadow:glow(c.numGlow,c.numColor)
+
+ });
+
+ set(info,{
+
+ gap:px(c.gap),
+
+ flexDirection:({
+
+ nameFirst:'row',
+ numFirst:'row-reverse',
+ verticalName:'column',
+ verticalNum:'column-reverse'
+
+ })[c.layout]||'row'
+
+ });
+
+ info.append(n,v);
+
+ r.append(m,info);
+
+ return r;
+
+}
+
+function fill(el){
+
+ for(const g of c.groups){
+
+ if(!g.items.length)continue;
+
+ const h=node(
+
+ 'div',
+
+ 'category',
+
+ c.categoryStyle==='line'
+ ?'— '+g.name+' —'
+ :c.categoryStyle==='plain'
+ ?g.name
+ :'♡ '+g.name+' ♡'
+
+ );
+
+ set(h,{
+
+ color:c.categoryColor,
+
+ background:c.categoryStyle==='pill'
+ ?c.categoryBg
+ :'transparent',
+
+ borderRadius:'30px',
+
+ fontSize:px(c.categoryFont),
+
+ margin:px(c.categoryGap)+' 4px',
+
+ padding:px(c.categoryPadding),
+
+ textShadow:glow(
+ c.categoryGlow,
+ c.categoryColor
+ )
+
+ });
+
+ el.append(h);
+
+ g.items.forEach(it=>el.append(row(it)));
+
+ }
+
+}
+
+function build(){
+
+ const t=$('track');
+
+ t.style.animation='none';
+
+ t.replaceChildren();
+
+ const a=node('div','cycle');
+
+ fill(a);
+
+ t.append(a);
+
+ const h=a.getBoundingClientRect().height;
+
+ if(!h)return;
+
+ const count=Math.max(
+
+ 1,
+
+ Math.ceil(
+ $('window').clientHeight/h
+ )
+
+ );
+
+ for(let i=1;i<count;i++){
+
+ fill(a);
+
+ }
+
+ const b=node('div','cycle');
+
+ for(let i=0;i<count;i++){
+
+ fill(b);
+
+ }
+
+ t.append(b);
+
+ const d=a.getBoundingClientRect().height;
+
+ t.style.setProperty(
+ '--distance',
+ '-'+d+'px'
+ );
+
+ void t.offsetHeight;
+
+ t.style.animation=
+ 'roll '+d/c.speed+'s linear infinite';
+
+ t.style.animationPlayState=
+ "running";
+
 }
 
 build();
-window.addEventListener("resize", build);
+
+window.addEventListener('resize',build);
+
+if(document.fonts){
+
+ document.fonts.ready.then(build);
+
+}
+
+window.addEventListener('message',e=>{
+
+ if(e.data==='pause'){
+
+ $('track').style.animationPlayState='paused';
+
+ }
+
+ if(e.data==='play'){
+
+ $('track').style.animationPlayState='running';
+
+ }
+
+});
 
 </script>
 </body>
