@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Signature Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#eee;
+font:14px Arial,"Malgun Gothic",sans-serif}
+header{padding:22px;background:#191b24;
+border-bottom:1px solid #333}
+h1{margin:0;font-size:24px}
+main{display:grid;grid-template-columns:1fr 420px;
+gap:20px;padding:20px}
+section{background:#1b1d27;padding:20px;
+border:1px solid #333;border-radius:12px;margin-bottom:16px}
+label{display:block;margin:12px 0 6px;color:#bbb}
+input,select,button{padding:10px;border-radius:6px;
+border:1px solid #444;background:#252834;color:white}
+input:not([type=color]):not([type=range]),select{width:100%}
+button{cursor:pointer}
+button:hover{background:#424658}
+.primary{background:#6558d9;border:0}
+.item{display:grid;grid-template-columns:80px 1fr;
+gap:8px;padding:12px 0;border-bottom:1px solid #444}
+.actions{grid-column:1/-1;display:flex;gap:5px}
+iframe{width:400px;height:1080px;border:0;
+transform:scale(.85);transform-origin:top left}
+.preview{position:sticky;top:15px;height:960px;
+overflow:hidden;background:#292a30;border-radius:12px;padding:10px}
+@media(max-width:850px){
+main{grid-template-columns:1fr}
+.preview{position:static}
+}
+</style>
+</head>
+<body>
+<header><h1>SIGNATURE STUDIO</h1>
+<p>OBS 롤업 메뉴판 관리자</p></header>
+
+<main>
+<div>
+<section>
+<h2>BJ 및 디자인 설정</h2>
+
+<label>BJ 이름</label>
+<input id="name" value="BJ 곽두철">
+
+<label>메인 글씨 색상</label>
+<input type="color" id="color" value="#ffffff">
+
+<label>배경</label>
+<select id="bg">
+<option value="transparent">완전 투명</option>
+<option value="#15121caa">반투명</option>
+<option value="#101010">블랙</option>
+</select>
+
+<label>이미지 배치</label>
+<select id="layout">
+<option value="row">이미지 옆에 텍스트</option>
+<option value="column">이미지 아래 텍스트</option>
+</select>
+
+<label>롤업 속도 (px/s)</label>
+<input type="number" id="speed" value="45" min="5" max="300">
+
+<label>이미지 크기 (px)</label>
+<input type="number" id="size" value="120" min="40" max="300">
+
+<label>숫자 크기 (px)</label>
+<input type="number" id="font" value="38" min="12" max="100">
+
+<label>발광 효과 (px)</label>
+<input type="number" id="glow" value="12" min="0" max="40">
+
+<label>글씨체</label>
+<select id="family">
+<option value="Arial,sans-serif">고딕</option>
+<option value="Georgia,serif">클래식</option>
+<option value="Malgun Gothic,sans-serif">맑은 고딕</option>
+</select>
+</section>
+
+<section>
+<h2>시그니처 목록</h2>
+<div id="items"></div>
+<br>
+<button onclick="add()">+ 시그니처 추가</button>
+</section>
+
+<section>
+<h2>저장 및 내보내기</h2>
+<button onclick="save()">설정 저장</button>
+<button onclick="load()">설정 불러오기</button>
+<button class="primary" onclick="download()">
+HTML 파일 내보내기
+</button>
+<p id="status"></p>
+</section>
+</div>
+
+<div class="preview">
+<h3>실시간 OBS 미리보기</h3>
+<iframe id="preview"></iframe>
+</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const keys = ["name","color","bg","layout","speed",
+"size","font","glow","family"];
+
+let items = [
+{number:"100",name:"장미꽃",file:"",emoji:"🌹"},
+{number:"222",name:"사랑해",file:"",emoji:"💗"},
+{number:"777",name:"럭키 세븐",file:"",emoji:"👑"},
+{number:"1000",name:"다이아몬드",file:"",emoji:"💎"}
+];
+
+function config(){
+ const c={};
+ keys.forEach(k=>c[k]=$(k).value);
+ c.items=items;
+ return c;
+}
+
+function render(){
+ const root=$("items");
+ root.replaceChildren();
+
+ items.forEach((item,i)=>{
+  const box=document.createElement("div");
+  box.className="item";
+
+  [["number","별풍선 개수"],["name","시그니처 이름"],
+   ["file","이미지 또는 WebM URL"],
+   ["emoji","대체 이모지"]].forEach(([key,ph])=>{
+    const input=document.createElement("input");
+    input.value=item[key]||"";
+    input.placeholder=ph;
+    input.oninput=()=>{
+     item[key]=input.value;
+     update();
+    };
+    if(key==="file")input.style.gridColumn="1/-1";
+    box.append(input);
+  });
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  [["↑",()=>move(i,-1)],["↓",()=>move(i,1)],
+   ["삭제",()=>{items.splice(i,1);render();}]]
+  .forEach(([label,fn])=>{
+   const b=document.createElement("button");
+   b.textContent=label;b.onclick=fn;
+   actions.append(b);
+  });
+
+  box.append(actions);
+  root.append(box);
+ });
+ update();
+}
+
+function add(){
+ items.push({number:"100",name:"새 시그니처",
+ file:"",emoji:"★"});
+ render();
+}
+
+function move(i,d){
+ const j=i+d;
+ if(j<0||j>=items.length)return;
+ [items[i],items[j]]=[items[j],items[i]];
+ render();
+}
+
+function makeHTML(){
+ const data=JSON.stringify(config()).replace(/</g,"\\u003c");
+
+ return `<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;
+overflow:hidden;background:transparent;color:white}
+main{height:100%;display:flex;flex-direction:column}
+header{text-align:center;padding:20px 5px}
+h1{margin:8px 0;font-size:30px}
+#window{flex:1;min-height:0;overflow:hidden;
+mask-image:linear-gradient(transparent,black 5%,
+black 95%,transparent)}
+.row{display:flex;align-items:center;justify-content:center;
+gap:12px;padding:8px}
+.media{display:grid;place-items:center;flex-shrink:0}
+.media img,.media video{width:100%;height:100%;
+object-fit:contain}
+.num{font-weight:900}
+.label{font-size:20px;text-shadow:0 2px 4px black}
+@keyframes roll{to{transform:translateY(var(--distance))}}
+</style></head>
+<body><main>
+<header><small>SPECIAL SIGNATURE</small>
+<h1 id="title"></h1></header>
+<div id="window"><div id="track"></div></div>
+</main>
+<script>
+const c=${data};
+const track=document.getElementById("track");
+const win=document.getElementById("window");
+const size=Math.max(40,Math.min(300,Number(c.size)||120));
+const speed=Math.max(5,Math.min(300,Number(c.speed)||45));
+document.body.style.fontFamily=c.family;
+const title=document.getElementById("title");
+title.textContent=c.name;
+title.style.color=c.color;
+title.style.textShadow="0 0 "+c.glow+"px "+c.color;
+
+function row(item){
+ const r=document.createElement("div");
+ r.className="row";
+ r.style.background=c.bg;
+ r.style.flexDirection=c.layout;
+ r.style.height=(size+(c.layout==="column"?90:20))+"px";
+
+ const m=document.createElement("div");
+ m.className="media";
+ m.style.width=size+"px";
+ m.style.height=size+"px";
+ m.style.fontSize=size*.6+"px";
+
+ if(item.file){
+  const v=/\\\\.webm(?:[?#].*)?$/i.test(item.file);
+  const el=document.createElement(v?"video":"img");
+  if(v){el.autoplay=true;el.muted=true;
+  el.loop=true;el.playsInline=true;}
+  el.onerror=()=>{m.textContent=item.emoji||"★"};
+  el.src=item.file;m.append(el);
+ }else m.textContent=item.emoji||"★";
+
+ const info=document.createElement("div");
+ const n=document.createElement("div");
+ n.className="num";
+ n.textContent=item.number;
+ n.style.color=c.color;
+ n.style.fontSize=c.font+"px";
+ n.style.textShadow="0 0 "+c.glow+"px "+c.color;
+ const l=document.createElement("div");
+ l.className="label";l.textContent=item.name;
+ info.append(n,l);r.append(m,info);
+ return r;
+}
+
+function build(){
+ track.style.animation="none";
+ track.replaceChildren();
+ if(!c.items.length)return;
+ const height=size+(c.layout==="column"?90:20);
+ const count=Math.max(1,Math.ceil(
+ win.clientHeight/(height*c.items.length)));
+ for(let j=0;j<2;j++){
+  const group=document.createElement("div");
+  for(let i=0;i<count;i++)
+   c.items.forEach(item=>group.append(row(item)));
+  track.append(group);
+ }
+ const d=track.firstElementChild.offsetHeight;
+ track.style.setProperty("--distance","-"+d+"px");
+ void track.offsetHeight;
+ track.style.animation="roll "+d/speed+"s linear infinite";
+}
+build();
+window.addEventListener("resize",build);
+<\/script></body></html>`;
+}
+
+let timer;
+function update(){
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+  $("preview").srcdoc=makeHTML();
+ },250);
+}
+
+function save(){
+ try{
+ localStorage.setItem("signature-config",JSON.stringify(config()));
+ $("status").textContent="이 브라우저에 설정이 저장되었습니다.";
+ }catch(e){$("status").textContent="저장 실패";}
+}
+
+function load(){
+ try{
+ const raw=localStorage.getItem("signature-config");
+ if(!raw){$("status").textContent="저장된 설정이 없습니다.";return;}
+ const c=JSON.parse(raw);
+ keys.forEach(k=>{if(c[k]!=null)$(k).value=c[k]});
+ items=c.items||[];
+ render();
+ }catch(e){$("status").textContent="불러오기 실패";}
+}
+
+function download(){
+ const blob=new Blob([makeHTML()],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="index.html";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+keys.forEach(k=>$(k).addEventListener("input",update));
+render();
+</script>
+</body>
+</html>
