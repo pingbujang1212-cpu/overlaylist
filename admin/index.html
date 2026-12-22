@@ -2,84 +2,109 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>핑핑 시그니처 관리자</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pingman Signature Studio</title>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#101116;
- color:#eee;
- font:14px Arial,"Malgun Gothic",sans-serif
+ font:14px 'Malgun Gothic',sans-serif;
+ background:var(--bg);
+ color:var(--ink)
 }
 header{
- padding:22px;
- background:#191b24;
- border-bottom:1px solid #333
+ padding:24px max(20px,calc((100% - 1100px)/2));
+ background:white
 }
-h1{margin:0;font-size:26px}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:25px}
+h2{font-size:17px}
 main{
- display:grid;
- grid-template-columns:minmax(0,1fr) 420px;
- gap:20px;
- padding:20px
-}
-section{
- background:#1b1d27;
+ max-width:1140px;
+ margin:auto;
  padding:20px;
- border:1px solid #333;
- border-radius:12px;
- margin-bottom:16px
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 340px;
+ gap:18px
+}
+section,aside{
+ background:white;
+ border-radius:24px;
+ padding:20px;
+ margin-bottom:16px;
+ box-shadow:0 5px 24px #56384b0b
+}
+.fields{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px
 }
 label{
- display:block;
- margin:12px 0 6px;
- color:#bbb
+ display:grid;
+ gap:5px;
+ font-size:12px;
+ font-weight:bold
 }
 input,select,button,textarea{
- padding:10px;
- border-radius:6px;
- border:1px solid #444;
- background:#252834;
- color:white
+ font:inherit;
+ border:1px solid var(--accent);
+ border-radius:14px;
+ padding:9px;
+ color:var(--ink);
+ background:white;
+ min-width:0
 }
-input:not([type=color]),select,textarea{width:100%}
+input,select,textarea{width:100%}
+input[type=color]{height:38px;padding:3px}
 button{cursor:pointer;margin:3px}
-button:hover{background:#424658}
-.primary{background:#6558d9;border:0}
-.item{
- display:grid;
- grid-template-columns:90px minmax(0,1fr);
- gap:8px;
- padding:12px 0;
- border-bottom:1px solid #444
+button:hover{filter:brightness(.96)}
+.primary{
+ background:var(--accent);
+ font-weight:bold
 }
-.actions{
- grid-column:1/-1;
+.group{
+ background:var(--bg);
+ border-radius:18px;
+ padding:12px;
+ margin:12px 0
+}
+.bar{
  display:flex;
- gap:5px
+ gap:4px;
+ align-items:center;
+ flex-wrap:wrap
 }
-.preview{
+.bar input{flex:1;min-width:120px}
+.item{
+ background:white;
+ border-radius:14px;
+ padding:10px;
+ margin:8px 0;
+ display:grid;
+ grid-template-columns:1fr 80px;
+ gap:6px
+}
+.wide{grid-column:1/-1}
+aside{
  position:sticky;
- top:15px;
- height:970px;
- overflow:hidden;
- background:#292a30;
- border-radius:12px;
- padding:10px
+ top:12px;
+ align-self:start
 }
 iframe{
- width:400px;
- height:1080px;
+ width:100%;
+ height:680px;
  border:0;
- transform:scale(.85);
- transform-origin:top left
+ background:#302832;
+ border-radius:18px
 }
-#output{height:180px;margin-top:10px}
-@media(max-width:850px){
+textarea{height:110px}
+small{opacity:.8}
+@media(max-width:800px){
  main{grid-template-columns:1fr}
- .preview{position:static}
+ aside{position:static}
+ .fields{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -87,234 +112,620 @@ iframe{
 <body>
 
 <header>
-<h1>핑핑 시그니처 관리자</h1>
-<p>OBS 롤업 메뉴판 제작 시스템</p>
+<h1>♡ Pingman Signature Studio</h1>
+<p>나만의 아기자기한 방송 메뉴판</p>
 </header>
 
 <main>
 <div>
 
 <section>
-<h2>BJ 및 디자인 설정</h2>
-
-<label>BJ 이름</label>
-<input id="name" value="BJ 곽두철">
-
-<label>상단 제작자 문구</label>
-<input id="credit" value="제작 핑핑">
-
-<label>메인 글씨 색상</label>
-<input type="color" id="color" value="#ffffff">
-
-<label>배경 스타일</label>
-<select id="bg">
-<option value="transparent">완전 투명</option>
-<option value="#15121caa">반투명</option>
-<option value="#101010">블랙</option>
-</select>
-
-<label>이미지 배치</label>
-<select id="layout">
-<option value="row">이미지 옆에 텍스트</option>
-<option value="column">이미지 아래 텍스트</option>
-</select>
-
-<label>롤업 속도 (px/s)</label>
-<input type="number" id="speed" value="45" min="5" max="300">
-
-<label>이미지 크기 (px)</label>
-<input type="number" id="size" value="120" min="40" max="300">
-
-<label>숫자 크기 (px)</label>
-<input type="number" id="font" value="38" min="12" max="100">
-
-<label>시그니처 이름 크기 (px)</label>
-<input type="number" id="labelSize" value="20" min="10" max="50">
-
-<label>발광 효과 (px)</label>
-<input type="number" id="glow" value="12" min="0" max="40">
-
-<label>글씨체</label>
-<select id="family">
-<option value="Arial,sans-serif">고딕</option>
-<option value="Georgia,serif">클래식</option>
-<option value="Malgun Gothic,sans-serif">맑은 고딕</option>
-</select>
-
+<h2>01. 디자인 설정</h2>
+<div id="fields" class="fields"></div>
+<p>
+<small>테마 변경 시 글자 및 카테고리 색상도 해당 테마로 변경됩니다.</small>
+</p>
 </section>
 
 <section>
-<h2>시그니처 목록</h2>
-<div id="items"></div>
-<br>
-<button onclick="add()">+ 시그니처 추가</button>
-</section>
-
-<section>
-<h2>저장 및 내보내기</h2>
-
-<button onclick="save()">설정 저장</button>
-<button onclick="load()">설정 불러오기</button>
-
-<button class="primary" onclick="download()">
-HTML 파일 다운로드
+<h2>02. 시그니처 컬렉션</h2>
+<div id="groups"></div>
+<button class="primary" id="addGroup">
+＋ 카테고리 추가
 </button>
+</section>
 
-<button class="primary" onclick="copyHTML()">
+<section>
+<h2>03. 저장 및 내보내기</h2>
+
+<button id="save">설정 저장</button>
+<button id="load">설정 불러오기</button>
+<button id="backup">설정 백업</button>
+<button id="restore">백업 불러오기</button>
+
+<input type="file" id="backupFile" accept=".json" hidden>
+
+<button class="primary" id="copy">
 HTML 코드 복사
 </button>
 
+<button class="primary" id="download">
+HTML 다운로드
+</button>
+
 <textarea id="output" readonly
-placeholder="HTML 코드 복사 버튼을 누르면 코드가 표시됩니다."></textarea>
+placeholder="내보낸 HTML 코드"></textarea>
 
-<p id="status"></p>
+<p id="status" role="status"></p>
+
 </section>
-
 </div>
 
-<div class="preview">
-<h3>실시간 OBS 미리보기</h3>
+<aside>
+<h2>♡ 실시간 OBS 미리보기</h2>
+
+<button id="pause">롤업 일시정지</button>
+
 <iframe id="preview" sandbox="allow-scripts"></iframe>
-</div>
+
+<small>
+어두운 배경은 미리보기용입니다.
+실제 OBS 배경은 투명합니다.
+</small>
+</aside>
 
 </main>
 
 <script>
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-const keys = [
-"name","credit","color","bg","layout","speed",
-"size","font","labelSize","glow","family"
+const themes={
+ pink:[
+ '#fff0f5','#f4c5d9','#925373','#fff1f7'
+ ],
+ lavender:[
+ '#f3edff','#dfcdf9','#785ba1','#f5eeff'
+ ],
+ mint:[
+ '#eaf9f3','#b9e8d5','#4e8976','#eafff5'
+ ],
+ cream:[
+ '#fff7e8','#f3dbad','#967348','#fff9ec'
+ ],
+ blue:[
+ '#edf5ff','#c2dcf9','#5279a3','#eff7ff'
+ ]
+};
+
+const defaults={
+
+ theme:'pink',
+ name:'BJ 곽두철',
+ credit:'by pingman',
+
+ width:210,
+ speed:50,
+ bg:'glass',
+ radius:16,
+
+ layout:'nameFirst',
+ mediaLayout:'row',
+
+ family:'Arial Rounded MT Bold, Malgun Gothic, sans-serif',
+
+ font:20,
+ nameFont:14,
+ imageSize:48,
+
+ gap:5,
+ rowGap:1,
+ imageGap:5,
+
+ headerGap:1,
+ headerPadding:4,
+
+ creditFont:10,
+ titleFont:20,
+
+ categoryFont:12,
+ categoryGap:5,
+ categoryPadding:5,
+ categoryStyle:'pill',
+
+ numColor:'#fff1f7',
+ nameColor:'#fff1f7',
+ titleColor:'#fff1f7',
+ creditColor:'#f4c5d9',
+ categoryColor:'#925373',
+ categoryBg:'#f4c5d9',
+
+ numGlow:7,
+ nameGlow:0,
+ titleGlow:8,
+ categoryGlow:0,
+
+ groups:[
+ {
+ name:'기본 시그니처',
+ items:[
+ {
+ name:'장미꽃',
+ number:'100',
+ emoji:'🌹',
+ file:''
+ },
+ {
+ name:'럭키세븐',
+ number:'777',
+ emoji:'👑',
+ file:''
+ }
+ ]
+ },
+ {
+ name:'열혈 시그니처',
+ items:[
+ {
+ name:'명령장님',
+ number:'1111',
+ emoji:'🏆',
+ file:''
+ },
+ {
+ name:'천사형님',
+ number:'2222',
+ emoji:'💎',
+ file:''
+ }
+ ]
+ }
+ ]
+
+};
+
+let c=JSON.parse(JSON.stringify(defaults));
+let paused=false;
+let timer;
+
+const specs=[
+
+ ['theme','컬러 테마','select',[
+ ['pink','딸기우유'],
+ ['lavender','라벤더'],
+ ['mint','민트'],
+ ['cream','바닐라'],
+ ['blue','소다']
+ ]],
+
+ ['name','BJ 이름','text'],
+ ['credit','제작자 문구','text'],
+
+ ['width','메뉴판 가로폭(px)','number',120,800],
+ ['speed','롤업 속도(px/s)','number',5,300],
+
+ ['bg','배경','select',[
+ ['glass','반투명 카드'],
+ ['transparent','투명']
+ ]],
+
+ ['radius','모서리 둥글기','number',0,60],
+
+ ['layout','텍스트 배치','select',[
+ ['nameFirst','장미꽃 100'],
+ ['numFirst','100 장미꽃'],
+ ['verticalName','이름 위 / 숫자 아래'],
+ ['verticalNum','숫자 위 / 이름 아래']
+ ]],
+
+ ['mediaLayout','이미지 배치','select',[
+ ['row','글자 옆'],
+ ['column','글자 위']
+ ]],
+
+ ['family','글씨체','select',[
+ ['Arial Rounded MT Bold, Malgun Gothic, sans-serif','둥근 고딕'],
+ ['Malgun Gothic, sans-serif','맑은 고딕'],
+ ['Georgia, serif','클래식']
+ ]],
+
+ ['font','숫자 크기','number',8,100],
+ ['nameFont','이름 크기','number',8,60],
+ ['imageSize','이미지 크기','number',15,300],
+
+ ['gap','이름과 숫자 간격','number',0,60],
+ ['rowGap','목록 위아래 간격','number',0,60],
+ ['imageGap','이미지와 글자 간격','number',0,60],
+
+ ['headerGap','제작자와 BJ 이름 간격','number',0,60],
+ ['headerPadding','상단 여백','number',0,60],
+
+ ['creditFont','제작자 크기','number',8,40],
+ ['titleFont','BJ 이름 크기','number',10,80],
+
+ ['categoryFont','카테고리 제목 크기','number',8,60],
+ ['categoryGap','카테고리 위아래 간격','number',0,60],
+ ['categoryPadding','카테고리 내부 여백','number',0,40],
+
+ ['categoryStyle','카테고리 디자인','select',[
+ ['pill','둥근 캡슐'],
+ ['line','양쪽 구분선'],
+ ['plain','텍스트만']
+ ]],
+
+ ['numColor','숫자 색상','color'],
+ ['nameColor','이름 색상','color'],
+ ['titleColor','BJ 이름 색상','color'],
+ ['creditColor','제작자 색상','color'],
+ ['categoryColor','카테고리 글자 색상','color'],
+ ['categoryBg','카테고리 배경 색상','color'],
+
+ ['numGlow','숫자 발광','number',0,40],
+ ['nameGlow','이름 발광','number',0,40],
+ ['titleGlow','BJ 이름 발광','number',0,40],
+ ['categoryGlow','카테고리 발광','number',0,40]
+
 ];
 
-let items = [
-{number:"100",name:"장미꽃",file:"",emoji:"🌹"},
-{number:"222",name:"사랑해",file:"",emoji:"💗"},
-{number:"777",name:"럭키 세븐",file:"",emoji:"👑"},
-{number:"1000",name:"다이아몬드",file:"",emoji:"💎"}
-];
+function themeUI(){
 
-function config(){
- const c={};
- keys.forEach(k=>c[k]=$(k).value);
- c.items=items;
- return c;
+ const p=themes[c.theme]||themes.pink;
+
+ document.body.style.setProperty('--bg',p[0]);
+ document.body.style.setProperty('--accent',p[1]);
+ document.body.style.setProperty('--ink',p[2]);
+
 }
 
-function render(){
- const root=$("items");
+function fields(){
+
+ $('fields').replaceChildren();
+
+ for(const [k,label,type,a,b] of specs){
+
+ const l=document.createElement('label');
+ l.textContent=label;
+
+ const el=document.createElement(
+ type==='select'?'select':'input'
+ );
+
+ if(type==='select'){
+
+ for(const [v,t] of a){
+ el.add(new Option(t,v));
+ }
+
+ }else{
+
+ el.type=type;
+
+ if(type==='number'){
+ el.min=a;
+ el.max=b;
+ el.step=1;
+ }
+
+ }
+
+ el.value=c[k];
+
+ el.oninput=()=>{
+
+ if(type==='number'){
+
+ if(el.value==='')return;
+
+ c[k]=Math.max(
+ a,Math.min(b,Number(el.value))
+ );
+
+ }else{
+
+ c[k]=el.value;
+
+ }
+
+ if(k==='theme'){
+
+ const p=themes[c.theme];
+
+ Object.assign(c,{
+ numColor:p[3],
+ nameColor:p[3],
+ titleColor:p[3],
+ creditColor:p[1],
+ categoryColor:p[2],
+ categoryBg:p[1]
+ });
+
+ themeUI();
+ fields();
+
+ }
+
+ update();
+
+ };
+
+ l.append(el);
+ $('fields').append(l);
+
+ }
+
+}
+
+function button(text,fn){
+
+ const b=document.createElement('button');
+ b.textContent=text;
+ b.onclick=fn;
+
+ return b;
+
+}
+
+function input(value,placeholder,fn){
+
+ const e=document.createElement('input');
+
+ e.value=value||'';
+ e.placeholder=placeholder;
+ e.setAttribute('aria-label',placeholder);
+
+ e.oninput=()=>{
+ fn(e.value);
+ update();
+ };
+
+ return e;
+
+}
+
+function move(a,i,d){
+
+ const j=i+d;
+
+ if(j>=0&&j<a.length){
+
+ [a[i],a[j]]=[a[j],a[i]];
+ groups();
+
+ }
+
+}
+
+function groups(){
+
+ const root=$('groups');
  root.replaceChildren();
 
- items.forEach((item,i)=>{
-  const box=document.createElement("div");
-  box.className="item";
+ c.groups.forEach((g,i)=>{
 
-  [
-   ["number","별풍선 개수"],
-   ["name","시그니처 이름"],
-   ["file","PNG / GIF / WebM 이미지 URL"],
-   ["emoji","대체 이모지"]
-  ].forEach(([key,ph])=>{
-   const input=document.createElement("input");
-   input.value=item[key]||"";
-   input.placeholder=ph;
+ const box=document.createElement('div');
+ box.className='group';
 
-   input.oninput=()=>{
-    item[key]=input.value;
-    update();
-   };
+ const bar=document.createElement('div');
+ bar.className='bar';
 
-   if(key==="file")
-    input.style.gridColumn="1/-1";
+ bar.append(
 
-   box.append(input);
-  });
+ input(
+ g.name,
+ '카테고리 이름',
+ v=>g.name=v
+ ),
 
-  const actions=document.createElement("div");
-  actions.className="actions";
+ button('↑',()=>move(c.groups,i,-1)),
 
-  [
-   ["↑",()=>move(i,-1)],
-   ["↓",()=>move(i,1)],
-   ["삭제",()=>{
-    items.splice(i,1);
-    render();
-   }]
-  ].forEach(([label,fn])=>{
-   const b=document.createElement("button");
-   b.textContent=label;
-   b.onclick=fn;
-   actions.append(b);
-  });
+ button('↓',()=>move(c.groups,i,1)),
 
-  box.append(actions);
-  root.append(box);
+ button('삭제',()=>{
+
+ if(confirm('카테고리와 소속 메뉴를 삭제할까요?')){
+
+ c.groups.splice(i,1);
+ groups();
+
+ }
+
+ })
+
+ );
+
+ box.append(bar);
+
+ g.items.forEach((it,j)=>{
+
+ const r=document.createElement('div');
+ r.className='item';
+
+ r.append(
+
+ input(
+ it.name,
+ '시그니처 이름',
+ v=>it.name=v
+ ),
+
+ input(
+ it.number,
+ '숫자',
+ v=>it.number=v
+ )
+
+ );
+
+ const url=input(
+ it.file,
+ 'PNG / GIF / WebM URL',
+ v=>it.file=v
+ );
+
+ url.className='wide';
+
+ r.append(
+
+ url,
+
+ input(
+ it.emoji,
+ '대체 이모지',
+ v=>it.emoji=v
+ )
+
+ );
+
+ const controls=document.createElement('div');
+ controls.className='wide';
+
+ controls.append(
+
+ button('↑',()=>move(g.items,j,-1)),
+
+ button('↓',()=>move(g.items,j,1)),
+
+ button('삭제',()=>{
+
+ g.items.splice(j,1);
+ groups();
+
+ })
+
+ );
+
+ if(c.groups.length>1){
+
+ const sel=document.createElement('select');
+
+ sel.add(
+ new Option('다른 카테고리로 이동','')
+ );
+
+ c.groups.forEach((other,k)=>{
+
+ if(k!==i){
+
+ sel.add(
+ new Option(other.name,String(k))
+ );
+
+ }
+
+ });
+
+ sel.onchange=()=>{
+
+ if(sel.value!==''){
+
+ c.groups[Number(sel.value)].items.push(
+ g.items.splice(j,1)[0]
+ );
+
+ groups();
+
+ }
+
+ };
+
+ controls.append(sel);
+
+ }
+
+ r.append(controls);
+ box.append(r);
+
+ });
+
+ box.append(
+
+ button('＋ 시그니처 추가',()=>{
+
+ g.items.push({
+ name:'새 시그니처',
+ number:'100',
+ emoji:'💗',
+ file:''
+ });
+
+ groups();
+
+ })
+
+ );
+
+ root.append(box);
+
  });
 
  update();
+
 }
 
-function add(){
- items.push({
-  number:"100",
-  name:"새 시그니처",
-  file:"",
-  emoji:"★"
+$('addGroup').onclick=()=>{
+
+ c.groups.push({
+ name:'새 카테고리',
+ items:[]
  });
- render();
-}
 
-function move(i,d){
- const j=i+d;
- if(j<0||j>=items.length)return;
- [items[i],items[j]]=[items[j],items[i]];
- render();
-}
+ groups();
 
-function makeHTML(){
+};
 
- const data=JSON.stringify(config())
- .replace(/</g,"\\u003c");
+function overlay(config,stop){
+
+ const data=JSON.stringify(config)
+ .replace(/</g,'\\u003c');
 
  return `<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>핑핑 시그니처 메뉴판</title>
+
+<meta charset="utf-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>Pingman Signature</title>
 
 <style>
+
 *{box-sizing:border-box}
 
 html,body{
  margin:0;
- width:100%;
  height:100%;
  overflow:hidden;
- background:transparent;
- color:white
+ background:transparent
+}
+
+body{
+ display:flex;
+ justify-content:center
 }
 
 main{
  height:100%;
+ max-width:100%;
  display:flex;
  flex-direction:column
 }
 
 header{
  text-align:center;
- padding:20px 5px
+ flex-shrink:0
 }
 
 header small{
- font-size:14px;
- font-weight:bold
+ display:block;
+ line-height:1.1;
+ letter-spacing:.5px
 }
 
 h1{
- margin:10px 0;
- font-size:32px
+ margin:0;
+ line-height:1.05;
+ font-weight:900
 }
 
 #window{
@@ -322,24 +733,39 @@ h1{
  min-height:0;
  overflow:hidden;
  mask-image:linear-gradient(
- transparent,black 5%,black 95%,transparent
+ transparent,
+ black 2%,
+ black 98%,
+ transparent
  )
 }
 
-#track{will-change:transform}
+#track{
+ will-change:transform
+}
+
+.cycle{
+ display:flow-root
+}
+
+.category{
+ text-align:center;
+ font-weight:900;
+ line-height:1.15;
+ overflow-wrap:anywhere
+}
 
 .row{
  display:flex;
  align-items:center;
  justify-content:center;
- gap:12px;
- padding:8px
+ padding:2px 6px
 }
 
 .media{
+ flex-shrink:0;
  display:grid;
- place-items:center;
- flex-shrink:0
+ place-items:center
 }
 
 .media img,.media video{
@@ -348,23 +774,42 @@ h1{
  object-fit:contain
 }
 
-.info{min-width:0}
-.num{font-weight:900}
-.label{
- text-shadow:0 2px 4px black;
- overflow-wrap:anywhere
+.info{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ flex:1
+}
+
+.name{
+ font-weight:700;
+ line-height:1.05;
+ overflow-wrap:anywhere;
+ min-width:0
+}
+
+.num{
+ font-weight:900;
+ line-height:1;
+ white-space:nowrap;
+ flex-shrink:0
 }
 
 @keyframes roll{
- to{transform:translateY(var(--distance))}
+ to{
+ transform:translateY(var(--distance))
+ }
 }
+
 </style>
 </head>
 
 <body>
-<main>
 
-<header>
+<main id="panel">
+
+<header id="header">
 <small id="credit"></small>
 <h1 id="title"></h1>
 </header>
@@ -379,237 +824,587 @@ h1{
 
 const c=${data};
 
-const track=document.getElementById("track");
-const win=document.getElementById("window");
+const $=id=>document.getElementById(id);
 
-const size=Math.max(
-40,Math.min(300,Number(c.size)||120)
-);
+const px=n=>n+'px';
 
-const speed=Math.max(
-5,Math.min(300,Number(c.speed)||45)
-);
+const glow=(n,col)=>
+'0 0 '+n+'px '+col;
+
+const set=(el,styles)=>
+Object.assign(el.style,styles);
 
 document.body.style.fontFamily=c.family;
 
-document.getElementById("credit").textContent=
-c.credit||"제작 핑핑";
+$('panel').style.width=px(c.width);
 
-const title=document.getElementById("title");
+$('credit').textContent=c.credit;
+$('title').textContent=c.name;
 
-title.textContent=c.name;
-title.style.color=c.color;
-title.style.textShadow=
-"0 0 "+c.glow+"px "+c.color;
+set($('header'),{
+ padding:px(c.headerPadding)+' 4px'
+});
 
-function row(item){
+set($('credit'),{
+ fontSize:px(c.creditFont),
+ color:c.creditColor,
+ marginBottom:px(c.headerGap)
+});
 
- const r=document.createElement("div");
- r.className="row";
- r.style.background=c.bg;
- r.style.flexDirection=c.layout;
+set($('title'),{
+ fontSize:px(c.titleFont),
+ color:c.titleColor,
+ textShadow:glow(c.titleGlow,c.titleColor)
+});
 
- r.style.height=
- (size+(c.layout==="column"?110:30))+"px";
+function node(tag,cls,text){
 
- const m=document.createElement("div");
- m.className="media";
- m.style.width=size+"px";
- m.style.height=size+"px";
- m.style.fontSize=size*.6+"px";
+ const e=document.createElement(tag);
 
- if(item.file){
+ e.className=cls;
 
-  const v=item.file.toLowerCase()
-  .split("?")[0].split("#")[0].endsWith(".webm");
-
-  const el=document.createElement(v?"video":"img");
-
-  if(v){
-   el.autoplay=true;
-   el.muted=true;
-   el.defaultMuted=true;
-   el.loop=true;
-   el.playsInline=true;
-  }
-
-  el.onerror=()=>{
-   m.textContent=item.emoji||"★";
-  };
-
-  el.src=item.file;
-  m.append(el);
-
- }else{
-  m.textContent=item.emoji||"★";
+ if(text!==undefined){
+ e.textContent=text;
  }
 
- const info=document.createElement("div");
- info.className="info";
+ return e;
 
- if(c.layout==="column")
- info.style.textAlign="center";
+}
 
- const n=document.createElement("div");
- n.className="num";
- n.textContent=item.number;
- n.style.color=c.color;
- n.style.fontSize=c.font+"px";
+function row(it){
 
- n.style.textShadow=
- "0 0 "+c.glow+"px "+c.color;
+ const r=node('div','row');
 
- const l=document.createElement("div");
- l.className="label";
- l.textContent=item.name;
- l.style.fontSize=(c.labelSize||20)+"px";
+ set(r,{
 
- info.append(n,l);
+ background:c.bg==='glass'
+ ?'rgba(255,255,255,.08)'
+ :'transparent',
+
+ borderRadius:px(c.radius),
+
+ margin:px(c.rowGap)+' 4px',
+
+ gap:px(c.imageGap),
+
+ flexDirection:c.mediaLayout
+
+ });
+
+ const m=node('div','media');
+
+ set(m,{
+
+ width:px(c.imageSize),
+ height:px(c.imageSize),
+ fontSize:px(c.imageSize*.68)
+
+ });
+
+ if(it.file){
+
+ const video=/\\.webm(?:[?#]|$)/i.test(it.file);
+
+ const e=document.createElement(
+ video?'video':'img'
+ );
+
+ if(video){
+
+ e.autoplay=true;
+ e.muted=true;
+ e.defaultMuted=true;
+ e.loop=true;
+ e.playsInline=true;
+
+ }
+
+ e.onerror=()=>{
+
+ m.textContent=it.emoji||'♡';
+
+ };
+
+ e.src=it.file;
+
+ m.append(e);
+
+ }else{
+
+ m.textContent=it.emoji||'♡';
+
+ }
+
+ const info=node('div','info');
+
+ const n=node('div','name',it.name);
+
+ const v=node('div','num',it.number);
+
+ set(n,{
+
+ fontSize:px(c.nameFont),
+ color:c.nameColor,
+ textShadow:glow(c.nameGlow,c.nameColor)
+
+ });
+
+ set(v,{
+
+ fontSize:px(c.font),
+ color:c.numColor,
+ textShadow:glow(c.numGlow,c.numColor)
+
+ });
+
+ set(info,{
+
+ gap:px(c.gap),
+
+ flexDirection:({
+
+ nameFirst:'row',
+ numFirst:'row-reverse',
+ verticalName:'column',
+ verticalNum:'column-reverse'
+
+ })[c.layout]||'row'
+
+ });
+
+ info.append(n,v);
+
  r.append(m,info);
 
  return r;
+
+}
+
+function fill(el){
+
+ for(const g of c.groups){
+
+ if(!g.items.length)continue;
+
+ const h=node(
+
+ 'div',
+
+ 'category',
+
+ c.categoryStyle==='line'
+ ?'— '+g.name+' —'
+ :c.categoryStyle==='plain'
+ ?g.name
+ :'♡ '+g.name+' ♡'
+
+ );
+
+ set(h,{
+
+ color:c.categoryColor,
+
+ background:c.categoryStyle==='pill'
+ ?c.categoryBg
+ :'transparent',
+
+ borderRadius:'30px',
+
+ fontSize:px(c.categoryFont),
+
+ margin:px(c.categoryGap)+' 4px',
+
+ padding:px(c.categoryPadding),
+
+ textShadow:glow(
+ c.categoryGlow,
+ c.categoryColor
+ )
+
+ });
+
+ el.append(h);
+
+ g.items.forEach(it=>el.append(row(it)));
+
+ }
+
 }
 
 function build(){
 
- track.style.animation="none";
- track.replaceChildren();
+ const t=$('track');
 
- if(!c.items.length)return;
+ t.style.animation='none';
 
- const height=size+
- (c.layout==="column"?110:30);
+ t.replaceChildren();
+
+ const a=node('div','cycle');
+
+ fill(a);
+
+ t.append(a);
+
+ const h=a.getBoundingClientRect().height;
+
+ if(!h)return;
 
  const count=Math.max(
- 1,Math.ceil(
- win.clientHeight/(height*c.items.length)
- ));
 
- for(let j=0;j<2;j++){
+ 1,
 
-  const group=document.createElement("div");
+ Math.ceil(
+ $('window').clientHeight/h
+ )
 
-  for(let i=0;i<count;i++){
-   c.items.forEach(item=>group.append(row(item)));
-  }
+ );
 
-  track.append(group);
+ for(let i=1;i<count;i++){
+
+ fill(a);
+
  }
 
- const d=track.firstElementChild.offsetHeight;
+ const b=node('div','cycle');
 
- track.style.setProperty("--distance","-"+d+"px");
+ for(let i=0;i<count;i++){
 
- void track.offsetHeight;
+ fill(b);
 
- track.style.animation=
- "roll "+d/speed+"s linear infinite";
+ }
+
+ t.append(b);
+
+ const d=a.getBoundingClientRect().height;
+
+ t.style.setProperty(
+ '--distance',
+ '-'+d+'px'
+ );
+
+ void t.offsetHeight;
+
+ t.style.animation=
+ 'roll '+d/c.speed+'s linear infinite';
+
+ t.style.animationPlayState=
+ ${stop?'"paused"':'"running"'};
+
 }
 
 build();
-window.addEventListener("resize",build);
+
+window.addEventListener('resize',build);
+
+if(document.fonts){
+
+ document.fonts.ready.then(build);
+
+}
+
+window.addEventListener('message',e=>{
+
+ if(e.data==='pause'){
+
+ $('track').style.animationPlayState='paused';
+
+ }
+
+ if(e.data==='play'){
+
+ $('track').style.animationPlayState='running';
+
+ }
+
+});
 
 <\/script>
 </body>
 </html>`;
-}
 
-let timer;
+}
 
 function update(){
+
  clearTimeout(timer);
+
  timer=setTimeout(()=>{
-  $("preview").srcdoc=makeHTML();
- },250);
+
+ $('preview').srcdoc=overlay(c,paused);
+
+ },180);
+
 }
 
-function save(){
- try{
-  localStorage.setItem(
-   "signature-config",
-   JSON.stringify(config())
-  );
+function status(s){
 
-  $("status").textContent=
-  "현재 브라우저에 설정이 저장되었습니다.";
+ $('status').textContent=s;
 
- }catch(e){
-  $("status").textContent="저장 실패";
- }
 }
 
-function load(){
- try{
+function download(text,name,type){
 
-  const raw=localStorage.getItem("signature-config");
+ const u=URL.createObjectURL(
 
-  if(!raw){
-   $("status").textContent="저장된 설정이 없습니다.";
-   return;
-  }
+ new Blob([text],{type})
 
-  const c=JSON.parse(raw);
-
-  keys.forEach(k=>{
-   if(c[k]!=null)$(k).value=c[k];
-  });
-
-  items=c.items||[];
-  render();
-
-  $("status").textContent="설정을 불러왔습니다.";
-
- }catch(e){
-  $("status").textContent="불러오기 실패";
- }
-}
-
-function download(){
-
- const blob=new Blob(
- [makeHTML()],{type:"text/html;charset=utf-8"}
  );
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
+ const a=document.createElement('a');
 
- a.href=url;
- a.download="index.html";
+ a.href=u;
+ a.download=name;
 
  document.body.append(a);
+
  a.click();
  a.remove();
 
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(()=>URL.revokeObjectURL(u),1000);
+
 }
 
-async function copyHTML(){
+function apply(raw){
 
- const code=makeHTML();
+ if(!raw||typeof raw!=='object'){
 
- $("output").value=code;
+ throw Error('invalid');
+
+ }
+
+ const next={...defaults,...raw};
+
+ if(
+ !Array.isArray(raw.groups)
+ &&Array.isArray(raw.items)
+ ){
+
+ next.groups=[{
+
+ name:'기본 시그니처',
+ items:raw.items
+
+ }];
+
+ }
+
+ if(!Array.isArray(next.groups)){
+
+ throw Error('invalid');
+
+ }
+
+ next.groups=next.groups.map(g=>({
+
+ name:String(g.name||'카테고리'),
+
+ items:Array.isArray(g.items)
+
+ ?g.items.map(it=>({
+
+ name:String(it.name||''),
+
+ number:String(it.number??it.num??''),
+
+ file:String(it.file||''),
+
+ emoji:String(it.emoji||'♡')
+
+ }))
+
+ :[]
+
+ }));
+
+ for(const [k,l,t,a,b] of specs){
+
+ if(t==='number'){
+
+ const n=Number(next[k]);
+
+ next[k]=Number.isFinite(n)
+
+ ?Math.max(a,Math.min(b,n))
+
+ :defaults[k];
+
+ }
+
+ if(
+ t==='select'
+ &&!a.some(x=>x[0]===next[k])
+ ){
+
+ next[k]=defaults[k];
+
+ }
+
+ if(
+ t==='color'
+ &&!/^#[0-9a-f]{6}$/i.test(next[k])
+ ){
+
+ next[k]=defaults[k];
+
+ }
+
+ }
+
+ c=next;
+
+ themeUI();
+
+ fields();
+
+ groups();
+
+}
+
+$('save').onclick=()=>{
 
  try{
-  await navigator.clipboard.writeText(code);
 
-  $("status").textContent=
-  "HTML 코드가 복사되었습니다.";
+ localStorage.setItem(
+
+ 'pingman-studio-v1',
+
+ JSON.stringify(c)
+
+ );
+
+ status('현재 브라우저에 저장했습니다.');
 
  }catch(e){
 
-  $("output").focus();
-  $("output").select();
+ status('저장 실패: 백업 기능을 사용하세요.');
 
-  $("status").textContent=
-  "Ctrl+C를 눌러 코드를 복사하세요.";
  }
-}
 
-keys.forEach(k=>{
- $(k).addEventListener("input",update);
-});
+};
 
-render();
+$('load').onclick=()=>{
+
+ try{
+
+ const s=
+
+ localStorage.getItem('pingman-studio-v1')
+
+ ||localStorage.getItem('signature-config');
+
+ if(!s){
+
+ return status('저장된 설정이 없습니다.');
+
+ }
+
+ apply(JSON.parse(s));
+
+ status('설정을 불러왔습니다.');
+
+ }catch(e){
+
+ status('불러오기 실패');
+
+ }
+
+};
+
+$('backup').onclick=()=>download(
+
+ JSON.stringify(c,null,2),
+
+ 'pingman-settings.json',
+
+ 'application/json'
+
+);
+
+$('restore').onclick=()=>
+
+ $('backupFile').click();
+
+$('backupFile').onchange=async e=>{
+
+ try{
+
+ apply(
+
+ JSON.parse(
+ await e.target.files[0].text()
+ )
+
+ );
+
+ status('백업을 불러왔습니다.');
+
+ }catch(err){
+
+ status('백업 파일을 확인하세요.');
+
+ }
+
+ e.target.value='';
+
+};
+
+$('copy').onclick=async()=>{
+
+ const s=overlay(c,false);
+
+ $('output').value=s;
+
+ try{
+
+ await navigator.clipboard.writeText(s);
+
+ status('HTML 코드 복사 완료');
+
+ }catch(e){
+
+ $('output').focus();
+
+ $('output').select();
+
+ status('Ctrl+C로 복사하세요.');
+
+ }
+
+};
+
+$('download').onclick=()=>download(
+
+ overlay(c,false),
+
+ 'index.html',
+
+ 'text/html;charset=utf-8'
+
+);
+
+$('pause').onclick=()=>{
+
+ paused=!paused;
+
+ $('preview').contentWindow.postMessage(
+
+ paused?'pause':'play',
+
+ '*'
+
+ );
+
+ $('pause').textContent=
+
+ paused?'롤업 재생':'롤업 일시정지';
+
+};
+
+themeUI();
+
+fields();
+
+groups();
 
 </script>
 </body>
