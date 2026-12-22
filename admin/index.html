@@ -3,54 +3,110 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>Signature Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핑핑 시그니처 관리자</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101116;color:#eee;
-font:14px Arial,"Malgun Gothic",sans-serif}
-header{padding:22px;background:#191b24;
-border-bottom:1px solid #333}
-h1{margin:0;font-size:24px}
-main{display:grid;grid-template-columns:1fr 420px;
-gap:20px;padding:20px}
-section{background:#1b1d27;padding:20px;
-border:1px solid #333;border-radius:12px;margin-bottom:16px}
-label{display:block;margin:12px 0 6px;color:#bbb}
-input,select,button{padding:10px;border-radius:6px;
-border:1px solid #444;background:#252834;color:white}
-input:not([type=color]):not([type=range]),select{width:100%}
-button{cursor:pointer}
+body{
+ margin:0;
+ background:#101116;
+ color:#eee;
+ font:14px Arial,"Malgun Gothic",sans-serif
+}
+header{
+ padding:22px;
+ background:#191b24;
+ border-bottom:1px solid #333
+}
+h1{margin:0;font-size:26px}
+main{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 420px;
+ gap:20px;
+ padding:20px
+}
+section{
+ background:#1b1d27;
+ padding:20px;
+ border:1px solid #333;
+ border-radius:12px;
+ margin-bottom:16px
+}
+label{
+ display:block;
+ margin:12px 0 6px;
+ color:#bbb
+}
+input,select,button,textarea{
+ padding:10px;
+ border-radius:6px;
+ border:1px solid #444;
+ background:#252834;
+ color:white
+}
+input:not([type=color]),select,textarea{width:100%}
+button{cursor:pointer;margin:3px}
 button:hover{background:#424658}
 .primary{background:#6558d9;border:0}
-.item{display:grid;grid-template-columns:80px 1fr;
-gap:8px;padding:12px 0;border-bottom:1px solid #444}
-.actions{grid-column:1/-1;display:flex;gap:5px}
-iframe{width:400px;height:1080px;border:0;
-transform:scale(.85);transform-origin:top left}
-.preview{position:sticky;top:15px;height:960px;
-overflow:hidden;background:#292a30;border-radius:12px;padding:10px}
+.item{
+ display:grid;
+ grid-template-columns:90px minmax(0,1fr);
+ gap:8px;
+ padding:12px 0;
+ border-bottom:1px solid #444
+}
+.actions{
+ grid-column:1/-1;
+ display:flex;
+ gap:5px
+}
+.preview{
+ position:sticky;
+ top:15px;
+ height:970px;
+ overflow:hidden;
+ background:#292a30;
+ border-radius:12px;
+ padding:10px
+}
+iframe{
+ width:400px;
+ height:1080px;
+ border:0;
+ transform:scale(.85);
+ transform-origin:top left
+}
+#output{height:180px;margin-top:10px}
 @media(max-width:850px){
-main{grid-template-columns:1fr}
-.preview{position:static}
+ main{grid-template-columns:1fr}
+ .preview{position:static}
 }
 </style>
 </head>
+
 <body>
-<header><h1>제작 핑핑</h1>
-<p>OBS 롤업 메뉴판 관리자</p></header>
+
+<header>
+<h1>핑핑 시그니처 관리자</h1>
+<p>OBS 롤업 메뉴판 제작 시스템</p>
+</header>
 
 <main>
 <div>
+
 <section>
 <h2>BJ 및 디자인 설정</h2>
 
 <label>BJ 이름</label>
 <input id="name" value="BJ 곽두철">
 
+<label>상단 제작자 문구</label>
+<input id="credit" value="제작 핑핑">
+
 <label>메인 글씨 색상</label>
 <input type="color" id="color" value="#ffffff">
 
-<label>배경</label>
+<label>배경 스타일</label>
 <select id="bg">
 <option value="transparent">완전 투명</option>
 <option value="#15121caa">반투명</option>
@@ -72,6 +128,9 @@ main{grid-template-columns:1fr}
 <label>숫자 크기 (px)</label>
 <input type="number" id="font" value="38" min="12" max="100">
 
+<label>시그니처 이름 크기 (px)</label>
+<input type="number" id="labelSize" value="20" min="10" max="50">
+
 <label>발광 효과 (px)</label>
 <input type="number" id="glow" value="12" min="0" max="40">
 
@@ -81,6 +140,7 @@ main{grid-template-columns:1fr}
 <option value="Georgia,serif">클래식</option>
 <option value="Malgun Gothic,sans-serif">맑은 고딕</option>
 </select>
+
 </section>
 
 <section>
@@ -92,25 +152,41 @@ main{grid-template-columns:1fr}
 
 <section>
 <h2>저장 및 내보내기</h2>
+
 <button onclick="save()">설정 저장</button>
 <button onclick="load()">설정 불러오기</button>
+
 <button class="primary" onclick="download()">
-HTML 파일 내보내기
+HTML 파일 다운로드
 </button>
+
+<button class="primary" onclick="copyHTML()">
+HTML 코드 복사
+</button>
+
+<textarea id="output" readonly
+placeholder="HTML 코드 복사 버튼을 누르면 코드가 표시됩니다."></textarea>
+
 <p id="status"></p>
 </section>
+
 </div>
 
 <div class="preview">
 <h3>실시간 OBS 미리보기</h3>
-<iframe id="preview"></iframe>
+<iframe id="preview" sandbox="allow-scripts"></iframe>
 </div>
+
 </main>
 
 <script>
+
 const $ = id => document.getElementById(id);
-const keys = ["name","color","bg","layout","speed",
-"size","font","glow","family"];
+
+const keys = [
+"name","credit","color","bg","layout","speed",
+"size","font","labelSize","glow","family"
+];
 
 let items = [
 {number:"100",name:"장미꽃",file:"",emoji:"🌹"},
@@ -134,40 +210,58 @@ function render(){
   const box=document.createElement("div");
   box.className="item";
 
-  [["number","별풍선 개수"],["name","시그니처 이름"],
-   ["file","이미지 또는 WebM URL"],
-   ["emoji","대체 이모지"]].forEach(([key,ph])=>{
-    const input=document.createElement("input");
-    input.value=item[key]||"";
-    input.placeholder=ph;
-    input.oninput=()=>{
-     item[key]=input.value;
-     update();
-    };
-    if(key==="file")input.style.gridColumn="1/-1";
-    box.append(input);
+  [
+   ["number","별풍선 개수"],
+   ["name","시그니처 이름"],
+   ["file","PNG / GIF / WebM 이미지 URL"],
+   ["emoji","대체 이모지"]
+  ].forEach(([key,ph])=>{
+   const input=document.createElement("input");
+   input.value=item[key]||"";
+   input.placeholder=ph;
+
+   input.oninput=()=>{
+    item[key]=input.value;
+    update();
+   };
+
+   if(key==="file")
+    input.style.gridColumn="1/-1";
+
+   box.append(input);
   });
 
   const actions=document.createElement("div");
   actions.className="actions";
 
-  [["↑",()=>move(i,-1)],["↓",()=>move(i,1)],
-   ["삭제",()=>{items.splice(i,1);render();}]]
-  .forEach(([label,fn])=>{
+  [
+   ["↑",()=>move(i,-1)],
+   ["↓",()=>move(i,1)],
+   ["삭제",()=>{
+    items.splice(i,1);
+    render();
+   }]
+  ].forEach(([label,fn])=>{
    const b=document.createElement("button");
-   b.textContent=label;b.onclick=fn;
+   b.textContent=label;
+   b.onclick=fn;
    actions.append(b);
   });
 
   box.append(actions);
   root.append(box);
  });
+
  update();
 }
 
 function add(){
- items.push({number:"100",name:"새 시그니처",
- file:"",emoji:"★"});
+ items.push({
+  number:"100",
+  name:"새 시그니처",
+  file:"",
+  emoji:"★"
+ });
  render();
 }
 
@@ -179,53 +273,144 @@ function move(i,d){
 }
 
 function makeHTML(){
- const data=JSON.stringify(config()).replace(/</g,"\\u003c");
+
+ const data=JSON.stringify(config())
+ .replace(/</g,"\\u003c");
 
  return `<!DOCTYPE html>
 <html lang="ko">
-<head><meta charset="UTF-8">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핑핑 시그니처 메뉴판</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;
-overflow:hidden;background:transparent;color:white}
-main{height:100%;display:flex;flex-direction:column}
-header{text-align:center;padding:20px 5px}
-h1{margin:8px 0;font-size:30px}
-#window{flex:1;min-height:0;overflow:hidden;
-mask-image:linear-gradient(transparent,black 5%,
-black 95%,transparent)}
-.row{display:flex;align-items:center;justify-content:center;
-gap:12px;padding:8px}
-.media{display:grid;place-items:center;flex-shrink:0}
-.media img,.media video{width:100%;height:100%;
-object-fit:contain}
+
+html,body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:transparent;
+ color:white
+}
+
+main{
+ height:100%;
+ display:flex;
+ flex-direction:column
+}
+
+header{
+ text-align:center;
+ padding:20px 5px
+}
+
+header small{
+ font-size:14px;
+ font-weight:bold
+}
+
+h1{
+ margin:10px 0;
+ font-size:32px
+}
+
+#window{
+ flex:1;
+ min-height:0;
+ overflow:hidden;
+ mask-image:linear-gradient(
+ transparent,black 5%,black 95%,transparent
+ )
+}
+
+#track{will-change:transform}
+
+.row{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ padding:8px
+}
+
+.media{
+ display:grid;
+ place-items:center;
+ flex-shrink:0
+}
+
+.media img,.media video{
+ width:100%;
+ height:100%;
+ object-fit:contain
+}
+
+.info{min-width:0}
 .num{font-weight:900}
-.label{font-size:20px;text-shadow:0 2px 4px black}
-@keyframes roll{to{transform:translateY(var(--distance))}}
-</style></head>
-<body><main>
-<header><small>SPECIAL SIGNATURE</small>
-<h1 id="title"></h1></header>
-<div id="window"><div id="track"></div></div>
+.label{
+ text-shadow:0 2px 4px black;
+ overflow-wrap:anywhere
+}
+
+@keyframes roll{
+ to{transform:translateY(var(--distance))}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<small id="credit"></small>
+<h1 id="title"></h1>
+</header>
+
+<div id="window">
+<div id="track"></div>
+</div>
+
 </main>
+
 <script>
+
 const c=${data};
+
 const track=document.getElementById("track");
 const win=document.getElementById("window");
-const size=Math.max(40,Math.min(300,Number(c.size)||120));
-const speed=Math.max(5,Math.min(300,Number(c.speed)||45));
+
+const size=Math.max(
+40,Math.min(300,Number(c.size)||120)
+);
+
+const speed=Math.max(
+5,Math.min(300,Number(c.speed)||45)
+);
+
 document.body.style.fontFamily=c.family;
+
+document.getElementById("credit").textContent=
+c.credit||"제작 핑핑";
+
 const title=document.getElementById("title");
+
 title.textContent=c.name;
 title.style.color=c.color;
-title.style.textShadow="0 0 "+c.glow+"px "+c.color;
+title.style.textShadow=
+"0 0 "+c.glow+"px "+c.color;
 
 function row(item){
+
  const r=document.createElement("div");
  r.className="row";
  r.style.background=c.bg;
  r.style.flexDirection=c.layout;
- r.style.height=(size+(c.layout==="column"?90:20))+"px";
+
+ r.style.height=
+ (size+(c.layout==="column"?110:30))+"px";
 
  const m=document.createElement("div");
  m.className="media";
@@ -234,51 +419,103 @@ function row(item){
  m.style.fontSize=size*.6+"px";
 
  if(item.file){
-  const v=/\\\\.webm(?:[?#].*)?$/i.test(item.file);
+
+  const v=item.file.toLowerCase()
+  .split("?")[0].split("#")[0].endsWith(".webm");
+
   const el=document.createElement(v?"video":"img");
-  if(v){el.autoplay=true;el.muted=true;
-  el.loop=true;el.playsInline=true;}
-  el.onerror=()=>{m.textContent=item.emoji||"★"};
-  el.src=item.file;m.append(el);
- }else m.textContent=item.emoji||"★";
+
+  if(v){
+   el.autoplay=true;
+   el.muted=true;
+   el.defaultMuted=true;
+   el.loop=true;
+   el.playsInline=true;
+  }
+
+  el.onerror=()=>{
+   m.textContent=item.emoji||"★";
+  };
+
+  el.src=item.file;
+  m.append(el);
+
+ }else{
+  m.textContent=item.emoji||"★";
+ }
 
  const info=document.createElement("div");
+ info.className="info";
+
+ if(c.layout==="column")
+ info.style.textAlign="center";
+
  const n=document.createElement("div");
  n.className="num";
  n.textContent=item.number;
  n.style.color=c.color;
  n.style.fontSize=c.font+"px";
- n.style.textShadow="0 0 "+c.glow+"px "+c.color;
+
+ n.style.textShadow=
+ "0 0 "+c.glow+"px "+c.color;
+
  const l=document.createElement("div");
- l.className="label";l.textContent=item.name;
- info.append(n,l);r.append(m,info);
+ l.className="label";
+ l.textContent=item.name;
+ l.style.fontSize=(c.labelSize||20)+"px";
+
+ info.append(n,l);
+ r.append(m,info);
+
  return r;
 }
 
 function build(){
+
  track.style.animation="none";
  track.replaceChildren();
+
  if(!c.items.length)return;
- const height=size+(c.layout==="column"?90:20);
- const count=Math.max(1,Math.ceil(
- win.clientHeight/(height*c.items.length)));
+
+ const height=size+
+ (c.layout==="column"?110:30);
+
+ const count=Math.max(
+ 1,Math.ceil(
+ win.clientHeight/(height*c.items.length)
+ ));
+
  for(let j=0;j<2;j++){
+
   const group=document.createElement("div");
-  for(let i=0;i<count;i++)
+
+  for(let i=0;i<count;i++){
    c.items.forEach(item=>group.append(row(item)));
+  }
+
   track.append(group);
  }
+
  const d=track.firstElementChild.offsetHeight;
+
  track.style.setProperty("--distance","-"+d+"px");
+
  void track.offsetHeight;
- track.style.animation="roll "+d/speed+"s linear infinite";
+
+ track.style.animation=
+ "roll "+d/speed+"s linear infinite";
 }
+
 build();
 window.addEventListener("resize",build);
-<\/script></body></html>`;
+
+<\/script>
+</body>
+</html>`;
 }
 
 let timer;
+
 function update(){
  clearTimeout(timer);
  timer=setTimeout(()=>{
@@ -288,32 +525,92 @@ function update(){
 
 function save(){
  try{
- localStorage.setItem("signature-config",JSON.stringify(config()));
- $("status").textContent="이 브라우저에 설정이 저장되었습니다.";
- }catch(e){$("status").textContent="저장 실패";}
+  localStorage.setItem(
+   "signature-config",
+   JSON.stringify(config())
+  );
+
+  $("status").textContent=
+  "현재 브라우저에 설정이 저장되었습니다.";
+
+ }catch(e){
+  $("status").textContent="저장 실패";
+ }
 }
 
 function load(){
  try{
- const raw=localStorage.getItem("signature-config");
- if(!raw){$("status").textContent="저장된 설정이 없습니다.";return;}
- const c=JSON.parse(raw);
- keys.forEach(k=>{if(c[k]!=null)$(k).value=c[k]});
- items=c.items||[];
- render();
- }catch(e){$("status").textContent="불러오기 실패";}
+
+  const raw=localStorage.getItem("signature-config");
+
+  if(!raw){
+   $("status").textContent="저장된 설정이 없습니다.";
+   return;
+  }
+
+  const c=JSON.parse(raw);
+
+  keys.forEach(k=>{
+   if(c[k]!=null)$(k).value=c[k];
+  });
+
+  items=c.items||[];
+  render();
+
+  $("status").textContent="설정을 불러왔습니다.";
+
+ }catch(e){
+  $("status").textContent="불러오기 실패";
+ }
 }
 
 function download(){
- const blob=new Blob([makeHTML()],{type:"text/html"});
+
+ const blob=new Blob(
+ [makeHTML()],{type:"text/html;charset=utf-8"}
+ );
+
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="index.html";a.click();
+
+ a.href=url;
+ a.download="index.html";
+
+ document.body.append(a);
+ a.click();
+ a.remove();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-keys.forEach(k=>$(k).addEventListener("input",update));
+async function copyHTML(){
+
+ const code=makeHTML();
+
+ $("output").value=code;
+
+ try{
+  await navigator.clipboard.writeText(code);
+
+  $("status").textContent=
+  "HTML 코드가 복사되었습니다.";
+
+ }catch(e){
+
+  $("output").focus();
+  $("output").select();
+
+  $("status").textContent=
+  "Ctrl+C를 눌러 코드를 복사하세요.";
+ }
+}
+
+keys.forEach(k=>{
+ $(k).addEventListener("input",update);
+});
+
 render();
+
 </script>
 </body>
 </html>
